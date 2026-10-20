@@ -208,7 +208,7 @@ at the parent workspace directory.
 
 - Edition 2024, MSRV 1.94. Bump the `rust-version` field in
   `Cargo.toml` in lock-step with this line when raising the floor;
-  the pinned `ort-2.0.0-rc.12` sets its own MSRV at 1.88, so any
+  the pinned `ort = "=2.0.0-rc.12"` sets its own MSRV at 1.88, so any
   value ≥ 1.88 is acceptable on our side. (The upgrade target
   `ort 2.0.0-rc.15` raises ort's own MSRV to 1.92 — still below our
   1.94, so our floor is unaffected.)
@@ -288,16 +288,19 @@ Gimp-lama-inpainting/
     └── test_pipeline.py       ← core + Python worker + Rust worker end-to-end
 ```
 
-External checkouts at the workspace root (`ort-2.0.0-rc.12/`,
-`gimp-GIMP_3_2_4/`, `lama-main/`, `pygobject-master/`) are **not** in this
-repo. They are read-only references for development, and they are
-**volatile** — several workspace checkouts have already been removed
-as part of a disk-space cleanup, so treat any path pointing outside
-this repo as potentially gone.
+External checkouts at the workspace root (`gimp-GIMP_3_2_4/`,
+`lama-main/`, `pygobject-master/`) are **not** in this repo. They are
+read-only references for development, and they are **volatile** —
+several workspace checkouts have already been removed as part of a
+disk-space cleanup, so treat any path pointing outside this repo as
+potentially gone.
 
-`lama-worker-rs/Cargo.toml` references `../../ort-2.0.0-rc.12` as a
-path dependency. That checkout is volatile and may be removed at any
-time.
+`lama-worker-rs/Cargo.toml` depends on `ort` from **crates.io** at
+exactly `=2.0.0-rc.12`. It used to be a path dependency on a local
+`ort-2.0.0-rc.12` checkout at the workspace root; that checkout has
+been deleted, and the registry release is the same source published
+from the same tree, with the same prebuilt ONNX Runtime 1.24.2
+binaries. Nothing about the build changes.
 
 **Upgrade target: `ort = "2.0.0-rc.15"` from crates.io**
 (<https://crates.io/crates/ort/2.0.0-rc.15>, docs

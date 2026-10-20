@@ -18,8 +18,8 @@ or `"worker_kind": "rust"` is set in `lama_config.json`.
 
 ```text
 lama-worker-rs/
-|-- Cargo.toml              # path = "../../ort-2.0.0-rc.12" + CPU-only default; cuda/directml opt-in
-                               # (upgrade target: crates.io ort = "2.0.0-rc.15" — see "Upgrading ort")
+|-- Cargo.toml              # ort = "=2.0.0-rc.12" from crates.io + CPU-only default; cuda/directml opt-in
+                               # (upgrade target: ort = "2.0.0-rc.15" — see "Upgrading ort")
 |-- src/main.rs             # the binary
 |-- tests/integration.rs    # spawns the binary, asserts alpha + mask behavior
 |-- scripts/run-tests.ps1   # `cargo test --release` wrapper
@@ -62,8 +62,10 @@ unsupported, falls back silently). CUDA is opt-in (see features below).
 
 ## Upgrading `ort` (do this when the project is picked up again)
 
-The worker currently pins `ort` to a **local checkout** of
-`2.0.0-rc.12` through a path dependency. **Migrate to the crates.io
+The worker currently depends on `ort` from **crates.io**, pinned to
+exactly `=2.0.0-rc.12`. (It used to be a path dependency on a local
+checkout of the same version; that checkout has been deleted and the
+registry release is the identical source.) **Migrate to the crates.io
 release `ort = "2.0.0-rc.15"`** when this project is next worked on:
 
 - crates.io: <https://crates.io/crates/ort/2.0.0-rc.15>
@@ -140,13 +142,12 @@ of failure is expected.
 
 Do the upgrade as its own step and expect to verify the link:
 
-1. Bump to `ort = "2.0.0-rc.15"` from crates.io (drop the path dep).
+1. Bump to `ort = "2.0.0-rc.15"` from crates.io.
 2. Apply the `Session::builder(&env)` change in `src/main.rs`.
 3. `cargo build --release` and confirm it links.
 4. If it fails on missing `__std_*` symbols, that is the known
-   MSVC-STL mismatch — either use a newer MSVC toolchain or fall back
-   to `ort = "=2.0.0-rc.12"` from crates.io (same version, no local
-   checkout required).
+   MSVC-STL mismatch — either use a newer MSVC toolchain or stay on
+   `ort = "=2.0.0-rc.12"`, which is already the crates.io release.
 
 ## Building
 

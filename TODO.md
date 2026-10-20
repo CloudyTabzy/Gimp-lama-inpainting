@@ -4,26 +4,32 @@ Pending work for the LaMa inpainting GIMP plug-in. Format: `- [ ] <item>`.
 
 ## ORT dependency pinning
 
-- [x] Pinned to `ort-2.0.0-rc.12` (NOT `ort-main`) — `ort-main` ships
-      ORT 1.28 prebuilts that need newer MSVC STL than is available
-      (`__std_max_element_8i` etc.). 2.0.0-rc.12 / ORT 1.24.2 builds
-      clean. Reason recorded in `lama-worker-rs/Cargo.toml`.
+- [x] Pinned to `ort` **2.0.0-rc.12** (NOT a newer release) —
+      newer prebuilts (ORT 1.28 in rc.13, 1.31 in rc.14+) need a
+      newer MSVC STL than is available (`__std_max_element_8i` etc.).
+      2.0.0-rc.12 / ORT 1.24.2 builds clean. Reason recorded in
+      `lama-worker-rs/Cargo.toml`.
+- [x] **Dependency now comes from crates.io**, pinned to exactly
+      `=2.0.0-rc.12`. It used to be a path dependency on a local
+      `ort-2.0.0-rc.12` checkout at the workspace root; that checkout
+      has been deleted. The registry release is the same source
+      published from the same tree, with the same ORT 1.24.2
+      prebuilts, so the build is unchanged.
 
 - [ ] **Upgrade to `ort = "2.0.0-rc.15"` from crates.io**
       (<https://crates.io/crates/ort/2.0.0-rc.15>). rc.15 is the current
       release (2026-10-19) and fixes 30+ instances of undefined
       behaviour (memory leaks / memory safety), so upstream recommends
       moving to it. As of 2026-10-21 this is still **not done** — the
-      worker still uses the local `../../ort-2.0.0-rc.12` path
-      dependency.
+      worker is still on `ort = "=2.0.0-rc.12"`.
 
       Steps and the one breaking change (`Session::builder(&env)`,
       introduced in rc.14) are written up in
       `lama-worker-rs/README.md` → *"Upgrading `ort`"*. The known
       risk is the same MSVC-STL link failure that motivated the rc.12
-      pin: rc.13+ ship ORT 1.28 / 1.31 prebuilts. Fallback is
-      `ort = "=2.0.0-rc.12"` from crates.io (same version, no local
-      checkout needed).
+      pin: rc.13+ ship ORT 1.28 / 1.31 prebuilts. Fallback is to stay
+      on `ort = "=2.0.0-rc.12"`, which is already the crates.io
+      release.
 
 ## Test infrastructure
 

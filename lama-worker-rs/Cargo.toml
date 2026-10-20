@@ -12,10 +12,15 @@ description = "LaMa inpainting sidecar for the GIMP Native plug-in (Rust CPU)"
 # time (see [features] below).
 
 [dependencies]
-# `ort` is consumed from the external checkout at `../../ort-2.0.0-rc.12`
-# (the workspace root, sibling of `Gimp-lama-inpainting/`). This
-# keeps the upstream ORT crate out of the git repo. That checkout is
-# volatile and may be removed at any time.
+# `ort` is consumed from crates.io at exactly the version that used to
+# be vendored as a local checkout (`ort-2.0.0-rc.12` at the workspace
+# root). That checkout has been removed; the registry release is the
+# same source, published from the same tree, and carries the same
+# prebuilt ONNX Runtime 1.24.2 binaries - so the MSVC STL
+# compatibility that motivated the rc.12 pin is unchanged.
+#
+# The `=2.0.0-rc.12` requirement is exact on purpose: this is a
+# deliberate pin, not a version range.
 #
 # >>> UPGRADE TARGET (noted 2026-10-21): when this worker is next
 # >>> touched, move to the crates.io release `ort = "2.0.0-rc.15"`.
@@ -55,8 +60,8 @@ description = "LaMa inpainting sidecar for the GIMP Native plug-in (Rust CPU)"
 # >>> symbols (`__std_max_element_8i` etc.) that this toolchain lacks,
 # >>> which causes link failures. rc.13+ ship those newer prebuilts, so
 # >>> expect the same failure. Verify the link as part of the
-# >>> upgrade; if it fails, fall back to `ort = "=2.0.0-rc.12"` from
-# >>> crates.io (same version, no local checkout needed).
+# >>> upgrade; if it fails, stay on `ort = "=2.0.0-rc.12"`, which is
+# >>> already the crates.io release - no checkout needed.
 # >>>
 # >>> Full write-up: lama-worker-rs/README.md -> "Upgrading ort".
 #
@@ -66,7 +71,7 @@ description = "LaMa inpainting sidecar for the GIMP Native plug-in (Rust CPU)"
 # `OrtGetApiBase`. `copy-dylibs` places that dylib next to the
 # produced binary so the GIMP parent can launch the worker without
 # extra `PATH` configuration.
-ort = { path = "../../ort-2.0.0-rc.12", default-features = false, features = [
+ort = { version = "=2.0.0-rc.12", default-features = false, features = [
     "std",
     "ndarray",
     "copy-dylibs",
