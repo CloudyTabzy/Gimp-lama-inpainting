@@ -326,7 +326,10 @@ If someone else picks this up, the order of operations should be:
 
 ```text
 Cargo.toml dependencies:
-  ort (path = "../../ort-main")    # CPU inference, 1.75 s
+  ort (path = "../../ort-2.0.0-rc.12")  # CPU inference, 1.75 s
+                                       # (upgrade target: crates.io ort = "2.0.0-rc.15";
+                                       #  see README.md -> "Upgrading ort" for the
+                                       #  Session::builder(&env) breaking change)
   image                           # PNG decode
   ndarray                         # HWC buffers
   clap                            # CLI

@@ -14,15 +14,51 @@ description = "LaMa inpainting sidecar for the GIMP Native plug-in (Rust CPU)"
 [dependencies]
 # `ort` is consumed from the external checkout at `../../ort-2.0.0-rc.12`
 # (the workspace root, sibling of `Gimp-lama-inpainting/`). This
-# keeps the upstream ORT crate out of the git repo.
+# keeps the upstream ORT crate out of the git repo. That checkout is
+# volatile and may be removed at any time.
 #
-# Why pinned to rc.12 and not the latest `ort-main`: the rc.12 release
-# ships prebuilt ORT 1.24.2 binaries, which are compiled against MSVC STL
-# versions that match the current toolchain. The `ort-main` branch
-# ships newer prebuilts (1.28.0) referencing newer vectorized STL
-# symbols (`__std_max_element_8i` etc.) that don't exist in older
-# toolchains, causing link failures. rc.12 is the highest version that
-# builds cleanly with the WebGPU feature enabled.
+# >>> UPGRADE TARGET (noted 2026-10-21): when this worker is next
+# >>> touched, move to the crates.io release `ort = "2.0.0-rc.15"`.
+# >>> https://crates.io/crates/ort/2.0.0-rc.15
+# >>>
+# >>> rc.15 (published 2026-10-19) is the current release. Its
+# >>> headline: it fixes 30+ instances of undefined behaviour, incl.
+# >>> memory leaks and memory-safety issues, and upstream recommends
+# >>> upgrading "as soon as possible".
+# >>>
+# >>> ONE breaking change affects this worker's call sites: rc.14 made
+# >>> the ORT Environment explicit, so `Session::builder()` now takes
+# >>> one. In src/main.rs:
+# >>>
+# >>>     let env = ort::init().build()?;
+# >>>     let session = Session::builder(&env)?
+# >>>         .with_dimension_override("batch", 1)?
+# >>>         .commit_from_file(model_path)?;
+# >>>
+# >>> Everything else used here is unchanged in rc.15: the `inputs!`
+# >>> macro, `value::TensorRef` / `TensorRef::from_array_view`,
+# >>> `Session::inputs()` and `Session::outputs()` (both still return
+# >>> `&[Outlet]`), `Session::run()`,
+# >>> `SessionBuilder::with_dimension_override`,
+# >>> `SessionBuilder::with_optimization_level`, and
+# >>> `SessionBuilder::commit_from_file`.
+# >>>
+# >>> Also note: ort's MSRV went 1.88 -> 1.92 in rc.14 (ours is 1.94,
+# >>> still satisfied), and since rc.13 `download-binaries` errors at
+# >>> link time if the prebuilt binaries do not contain every requested
+# >>> execution provider, instead of silently falling back to a
+# >>> CPU-only build. The new `lax-feature-matching` feature is the
+# >>> escape hatch if a GPU feature combination trips it.
+# >>>
+# >>> RISK: rc.12 was pinned deliberately. Newer prebuilt ORT binaries
+# >>> (rc.13 -> 1.28, rc.14+ -> 1.31) reference vectorized MSVC STL
+# >>> symbols (`__std_max_element_8i` etc.) that this toolchain lacks,
+# >>> which causes link failures. rc.13+ ship those newer prebuilts, so
+# >>> expect the same failure. Verify the link as part of the
+# >>> upgrade; if it fails, fall back to `ort = "=2.0.0-rc.12"` from
+# >>> crates.io (same version, no local checkout needed).
+# >>>
+# >>> Full write-up: lama-worker-rs/README.md -> "Upgrading ort".
 #
 # `download-binaries` is the standard Rust build path for `ort` and is
 # what the in-tree `examples/*` use. It pulls a prebuilt

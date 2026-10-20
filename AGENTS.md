@@ -209,7 +209,9 @@ at the parent workspace directory.
 - Edition 2024, MSRV 1.94. Bump the `rust-version` field in
   `Cargo.toml` in lock-step with this line when raising the floor;
   the pinned `ort-2.0.0-rc.12` sets its own MSRV at 1.88, so any
-  value ≥ 1.88 is acceptable on our side.
+  value ≥ 1.88 is acceptable on our side. (The upgrade target
+  `ort 2.0.0-rc.15` raises ort's own MSRV to 1.92 — still below our
+  1.94, so our floor is unaffected.)
 - CLI via `clap` derive; markers via `eprintln!` with explicit
   `flush()`.
 - The session is built with `with_dimension_override("batch", 1)`
@@ -286,7 +288,35 @@ Gimp-lama-inpainting/
     └── test_pipeline.py       ← core + Python worker + Rust worker end-to-end
 ```
 
-External checkouts at the workspace root (`ort-main/`, `gimp-GIMP_3_2_4/`,
-`lama-main/`, `pygobject-master/`) are **not** in this repo. They are
-read-only references for development. `lama-worker-rs/Cargo.toml`
-references `../../ort-main` as a path dependency.
+External checkouts at the workspace root (`ort-2.0.0-rc.12/`,
+`gimp-GIMP_3_2_4/`, `lama-main/`, `pygobject-master/`) are **not** in this
+repo. They are read-only references for development, and they are
+**volatile** — several workspace checkouts have already been removed
+as part of a disk-space cleanup, so treat any path pointing outside
+this repo as potentially gone.
+
+`lama-worker-rs/Cargo.toml` references `../../ort-2.0.0-rc.12` as a
+path dependency. That checkout is volatile and may be removed at any
+time.
+
+**Upgrade target: `ort = "2.0.0-rc.15"` from crates.io**
+(<https://crates.io/crates/ort/2.0.0-rc.15>, docs
+<https://docs.rs/ort/2.0.0-rc.15>, source
+<https://github.com/pykeio/ort>). rc.15 is the current release
+(2026-10-19) and fixes 30+ instances of undefined behaviour, so
+upstream recommends moving to it.
+
+Two things to know before the bump:
+
+- **rc.14 is a breaking change for this worker.** `Session::builder()`
+  now takes an `&Environment`, so `src/main.rs` needs
+  `let env = ort::init().build()?;` followed by
+  `Session::builder(&env)?`. Nothing else used here changed.
+- **The rc.12 pin exists for a reason.** rc.12's prebuilts (ORT
+  1.24.2) match the current MSVC toolchain; rc.13+ ship ORT 1.28 /
+  1.31 prebuilts that reference vectorized MSVC STL symbols
+  (`__std_max_element_8i` etc.) and may fail to link. Verify the link
+  as part of the upgrade; the fallback is `ort = "=2.0.0-rc.12"` from
+  crates.io (same version, no local checkout needed).
+
+Full write-up: `lama-worker-rs/README.md` → *"Upgrading `ort`"*.
