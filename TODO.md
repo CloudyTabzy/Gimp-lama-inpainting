@@ -63,7 +63,10 @@ Pending work for the LaMa inpainting GIMP plug-in. Format: `- [ ] <item>`.
 - [x] LaMa worker confirmed on ORT CPU baseline — no `with_intra_threads`, no `with_parallel_execution`, no `OptLevel::All`
 - [x] Detail Enhance / DAT / Real-ESRGAN references removed from TODO.md —
       not LaMa inpainting; those were deferred indefinitely and belong
-      to a separate project.
+      to a separate project. The spec lives outside this repo at
+      `C:\Dev\GIMP_Native_Plugin\Docs\GOAL-Detail-Enhance-Plugin.md`,
+      and the DAT checkpoint it needs was kept at
+      `C:\Dev\GIMP_Native_Plugin\DAT-models\DAT_x4.pth`.
 
 ## Done (v1.0.0)
 
