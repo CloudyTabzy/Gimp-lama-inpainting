@@ -288,12 +288,13 @@ Gimp-lama-inpainting/
     └── test_pipeline.py       ← core + Python worker + Rust worker end-to-end
 ```
 
-External checkouts at the workspace root (`gimp-GIMP_3_2_4/`,
-`lama-main/`, `pygobject-master/`) are **not** in this repo. They are
+External checkouts at the workspace root (`lama-main/`,
+`pygobject-master/`) are **not** in this repo. They are
 read-only references for development, and they are **volatile** —
 several workspace checkouts have already been removed as part of a
 disk-space cleanup, so treat any path pointing outside this repo as
-potentially gone.
+potentially gone. GIMP's own source is not checked out either; fetch
+it on demand from <https://github.com/GNOME/gimp> (tag `GIMP_3_2_6`).
 
 `lama-worker-rs/Cargo.toml` depends on `ort` from **crates.io** at
 exactly `=2.0.0-rc.12`. It used to be a path dependency on a local
